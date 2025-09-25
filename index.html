@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Online Sekolah</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        .card-enter { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #notification { transition: transform 0.5s ease-in-out; }
+
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+            transition: opacity 0.3s ease-in-out;
+        }
+        /* Style for disabled buttons */
+        button:disabled {
+            background-color: #d1d5db; /* gray-300 */
+            cursor: not-allowed;
+        }
+        input[type="file"]:disabled {
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="transition-colors duration-300">
+
+    <div id="app-container" class="min-h-screen flex flex-col items-center justify-center p-4">
+
+        <!-- Login View -->
+        <div id="login-view" class="w-full max-w-md card-enter">
+            <!-- Content remains the same as previous version -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg text-center">
+                <div class="flex justify-center mb-4">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">Sistem Absensi Sekolah</h1>
+                <p class="text-gray-500 mb-8">Silakan masuk sesuai dengan peran Anda.</p>
+                <div class="space-y-4">
+                    <button onclick="showRegistration('student')" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition-transform transform hover:scale-105 duration-300 flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+                        <span>Masuk sebagai Siswa</span>
+                    </button>
+                    <button onclick="showRegistration('teacher')" class="w-full bg-green-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-green-700 transition-transform transform hover:scale-105 duration-300 flex items-center justify-center space-x-2">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <span>Masuk sebagai Guru</span>
+                    </button>
+                    <button onclick="showPasswordModal()" class="w-full bg-gray-800 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-gray-900 transition-transform transform hover:scale-105 duration-300 flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path><path d="M12 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+                        <span>Masuk sebagai Operator</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration View -->
+        <div id="registration-view" class="hidden w-full max-w-md card-enter">
+            <div class="bg-white p-8 rounded-2xl shadow-lg text-center">
+                <h1 id="registration-title" class="text-2xl font-bold text-gray-800 mb-2">Registrasi</h1>
+                <p class="text-gray-500 mb-8">Silakan masukkan nama lengkap Anda untuk melanjutkan.</p>
+                <div class="mb-4">
+                    <label for="register-name" class="block text-sm font-medium text-gray-700 text-left mb-1">Nama Lengkap</label>
+                    <input type="text" id="register-name" placeholder="Contoh: Budi Hartono" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="goBackToLogin()" class="w-full bg-gray-200 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-300 transition duration-300">Kembali</button>
+                    <button onclick="submitRegistration()" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300">Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Views -->
+        <div id="main-app" class="hidden w-full max-w-7xl mx-auto card-enter">
+            <header class="bg-white shadow-md rounded-2xl p-4 mb-6 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-blue-100 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Sistem Absensi Online</h1>
+                        <p id="user-role-display" class="text-sm text-gray-500"></p>
+                    </div>
+                </div>
+                <div id="welcome-message" class="text-right"></div>
+                <button onclick="logout()" class="flex items-center space-x-2 bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span>Keluar</span>
+                </button>
+            </header>
+
+            <main>
+                <!-- Student View -->
+                <div id="student-view" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="md:col-span-1 bg-white p-6 rounded-2xl shadow-md">
+                            <h2 class="text-xl font-bold mb-4">Absensi Hari Ini</h2>
+                             <div id="student-attendance-message" class="hidden mb-4 p-3 bg-green-100 text-green-800 rounded-lg text-center">
+                                Anda sudah melakukan absensi hari ini.
+                             </div>
+                             <p class="text-gray-500 mb-4 text-left">Unggah bukti foto dan pilih status kehadiran Anda.</p>
+                            <div class="mb-4">
+                                <label for="student-file" class="block text-sm font-medium text-gray-700 text-left mb-1">Upload Bukti ke Google Drive</label>
+                                <input type="file" id="student-file" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50">
+                                <p class="text-xs text-gray-400 mt-1">Simulasi upload file ke drive.google.com</p>
+                            </div>
+                            <div class="space-y-3">
+                                <button id="btn-hadir" onclick="submitStudentAttendance('Hadir')" class="w-full bg-green-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-green-700 transition duration-300 flex items-center justify-center space-x-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                                    <span>Hadir</span>
+                                </button>
+                                <button id="btn-izin" onclick="submitStudentAttendance('Izin')" class="w-full bg-yellow-500 text-white font-semibold py-3 px-4 rounded-lg hover:bg-yellow-600 transition duration-300 flex items-center justify-center space-x-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                    <span>Izin</span>
+                                </button>
+                                <button id="btn-sakit" onclick="submitStudentAttendance('Sakit')" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 flex items-center justify-center space-x-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                                    <span>Sakit</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 bg-white p-6 rounded-2xl shadow-md">
+                            <h2 class="text-xl font-bold mb-4">Riwayat Kehadiran Anda</h2>
+                             <div class="overflow-y-auto max-h-[500px]">
+                                <table class="w-full text-left">
+                                    <thead class="bg-gray-50 sticky top-0">
+                                        <tr>
+                                            <th class="p-3 text-sm font-semibold text-gray-600">Tanggal</th>
+                                            <th class="p-3 text-sm font-semibold text-gray-600">Nama</th>
+                                            <th class="p-3 text-sm font-semibold text-gray-600">Keterangan</th>
+                                            <th class="p-3 text-sm font-semibold text-gray-600">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="student-attendance-history" class="divide-y divide-gray-200"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher View -->
+                <div id="teacher-view" class="hidden space-y-6">
+                     <div class="bg-white p-6 rounded-2xl shadow-md">
+                         <h2 class="text-xl font-bold text-gray-800 mb-4">Absensi Guru Hari Ini</h2>
+                         <div class="flex gap-4">
+                            <button onclick="submitTeacherSelfAttendance('Hadir')" class="w-full bg-green-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-green-700 transition duration-300 flex items-center justify-center space-x-2">
+                                <span>Hadir Mengajar</span>
+                            </button>
+                             <button onclick="submitTeacherSelfAttendance('Izin')" class="w-full bg-yellow-500 text-white font-semibold py-3 px-4 rounded-lg hover:bg-yellow-600 transition duration-300 flex items-center justify-center space-x-2">
+                                <span>Izin Tidak Mengajar</span>
+                            </button>
+                         </div>
+                     </div>
+                     <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                            <h2 class="text-xl font-bold text-gray-800">Absensi Kelas Siswa</h2>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                               <div class="flex items-center space-x-2">
+                                   <label for="subject-select" class="text-sm font-medium">Mata Pelajaran:</label>
+                                   <select id="subject-select" class="rounded-lg border-gray-300 focus:ring-blue-500 focus:border-blue-500"></select>
+                               </div>
+                               <div class="flex items-center space-x-2">
+                                   <label for="class-select" class="text-sm font-medium">Kelas:</label>
+                                   <select id="class-select" onchange="renderTeacherDashboard()" class="rounded-lg border-gray-300 focus:ring-blue-500 focus:border-blue-500"></select>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-[400px]">
+                            <table class="w-full text-left">
+                                <thead class="bg-gray-50 sticky top-0">
+                                    <tr>
+                                        <th class="p-3 text-sm font-semibold text-gray-600">Nama Siswa</th>
+                                        <th class="p-3 text-sm font-semibold text-gray-600 text-center">Status Kehadiran</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manual-attendance-list" class="divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                        <div class="mt-6 text-right">
+                            <button onclick="saveTeacherAttendance()" class="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300">Simpan Absensi Kelas</button>
+                        </div>
+                     </div>
+                </div>
+
+                <!-- Admin View -->
+                <div id="admin-view" class="hidden">
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Admin Navigation -->
+                        <nav class="lg:w-1/4">
+                           <div class="bg-white p-4 rounded-2xl shadow-md">
+                               <ul class="space-y-2">
+                                   <li><button onclick="switchAdminTab('dashboard')" class="admin-tab-button w-full text-left flex items-center space-x-3 p-3 rounded-lg bg-blue-100 text-blue-700 font-semibold">
+                                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"></line><line x1="18" x2="18" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="16"></line></svg>
+                                       <span>Dashboard</span></button></li>
+                                   <li><button onclick="switchAdminTab('students')" class="admin-tab-button w-full text-left flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                       <span>Manajemen Siswa</span></button></li>
+                                   <li><button onclick="switchAdminTab('teachers')" class="admin-tab-button w-full text-left flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100">
+                                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg>
+                                       <span>Manajemen Guru</span></button></li>
+                                   <li><button onclick="switchAdminTab('reports')" class="admin-tab-button w-full text-left flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-100">
+                                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                                       <span>Laporan & Analisis</span></button></li>
+                               </ul>
+                           </div>
+                        </nav>
+                        
+                        <!-- Admin Content -->
+                        <div class="flex-1">
+                            <div id="admin-dashboard" class="admin-tab-content">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    <div class="bg-white p-6 rounded-2xl shadow-md flex items-center space-x-4">
+                                        <div class="p-3 bg-blue-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                                        <div><p class="text-gray-500">Total Siswa</p><p class="text-2xl font-bold">1000</p></div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-md flex items-center space-x-4">
+                                        <div class="p-3 bg-green-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-600"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg></div>
+                                        <div><p class="text-gray-500">Total Guru</p><p class="text-2xl font-bold">60</p></div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-md flex items-center space-x-4">
+                                        <div class="p-3 bg-yellow-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-600"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                                        <div><p class="text-gray-500">Izin Hari Ini</p><p class="text-2xl font-bold">12</p></div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-md flex items-center space-x-4">
+                                        <div class="p-3 bg-red-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-600"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
+                                        <div><p class="text-gray-500">Alpa Hari Ini</p><p class="text-2xl font-bold">3</p></div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 bg-white p-6 rounded-2xl shadow-md">
+                                    <h3 class="text-lg font-bold mb-4">Grafik Kehadiran Mingguan</h3>
+                                    <canvas id="attendanceChart"></canvas>
+                                </div>
+                            </div>
+                            <div id="admin-students" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-md">
+                                <h2 class="text-xl font-bold mb-4">Manajemen Data Siswa (1000 Siswa)</h2>
+                                <div class="overflow-y-auto max-h-[600px]">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-gray-50 sticky top-0">
+                                            <tr>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Nama Siswa</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Kelas</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Status Hari Ini</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="student-management-table" class="divide-y divide-gray-200"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                             <div id="admin-teachers" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-md">
+                                <h2 class="text-xl font-bold mb-4">Manajemen Data Guru</h2>
+                                <div class="overflow-y-auto max-h-[600px]">
+                                     <table class="w-full text-left">
+                                        <thead class="bg-gray-50 sticky top-0">
+                                            <tr>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Nama Guru</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Mata Pelajaran</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Kelas Ajaran</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="teacher-management-table" class="divide-y divide-gray-200"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                             <div id="admin-reports" class="admin-tab-content hidden bg-white p-6 rounded-2xl shadow-md">
+                                <h2 class="text-xl font-bold mb-4">Laporan & Analisis Gabungan</h2>
+                                <div class="overflow-y-auto max-h-[600px]">
+                                    <p class="text-xs text-gray-500 mb-2">Menampilkan 100 dari 1000+ data absensi simulasi.</p>
+                                    <table class="w-full text-left">
+                                        <thead class="bg-gray-50 sticky top-0">
+                                            <tr>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Tanggal</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Nama Siswa</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Kelas</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Status</th>
+                                                <th class="p-3 text-sm font-semibold text-gray-600">Dicatat oleh</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="combined-reports-table" class="divide-y divide-gray-200"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Operator Password Modal -->
+    <div id="password-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white p-8 rounded-2xl shadow-lg text-center w-full max-w-sm card-enter">
+            <h2 class="text-xl font-bold text-gray-800 mb-2">Akses Operator</h2>
+            <p class="text-gray-500 mb-6">Masukkan password untuk melanjutkan.</p>
+            <input type="password" id="password-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-2">
+            <p id="password-error" class="text-red-500 text-sm mb-4 h-4"></p>
+            <div class="flex items-center gap-4">
+                <button onclick="hidePasswordModal()" class="w-full bg-gray-200 text-gray-800 font-semibold py-3 px-4 rounded-lg hover:bg-gray-300 transition">Batal</button>
+                <button onclick="checkPassword()" class="w-full bg-gray-800 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-900 transition">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM ELEMENTS ---
+        const loginView = document.getElementById('login-view');
+        const registrationView = document.getElementById('registration-view');
+        const mainApp = document.getElementById('main-app');
+        const studentView = document.getElementById('student-view');
+        const teacherView = document.getElementById('teacher-view');
+        const adminView = document.getElementById('admin-view');
+        const userRoleDisplay = document.getElementById('user-role-display');
+        const passwordModal = document.getElementById('password-modal');
+
+        // --- NOTIFICATION SETUP ---
+        const notificationElement = document.createElement('div');
+        notificationElement.id = 'notification';
+        notificationElement.className = 'fixed bottom-5 right-5 z-50 text-white py-3 px-5 rounded-lg shadow-xl transform translate-x-[calc(100%+20px)]';
+        document.body.appendChild(notificationElement);
+
+        function showNotification(message, type = 'success') {
+            notificationElement.textContent = message;
+            notificationElement.className = notificationElement.className.replace(/bg-\w+-\d+/g, type === 'success' ? 'bg-green-600' : 'bg-red-600');
+            notificationElement.classList.remove('translate-x-[calc(100%+20px)]');
+            setTimeout(() => {
+                notificationElement.classList.add('translate-x-[calc(100%+20px)]');
+            }, 3000);
+        }
+        
+        // --- GLOBAL STATE ---
+        let currentUserRole = null;
+        let currentUserName = '';
+        let attendanceChart = null;
+        let savedAttendances = []; // To store data from teacher submissions
+        let mockFullAttendanceReport = []; // For detailed admin report
+
+        // --- MOCK DATA GENERATION ---
+        const mockSubjects = ['Bahasa Indonesia', 'Bahasa Sunda', 'PPKN', 'Informatika', 'KKA', 'Matematika', 'Fisika', 'Sosiologi', 'Geografi', 'BK', 'PABP', 'Kimia', 'Bahasa Inggris', 'Biologi', 'Sejarah', 'PJOK', 'Ekonomi', 'PKWU'];
+        const classLevels = [10, 11, 12];
+        const classNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+        const mockClasses = classLevels.flatMap(level => classNames.map(name => ${level} ${name}));
+        const firstNames = ["Adi", "Budi", "Citra", "Dewi", "Eka", "Fajar", "Gita", "Hadi", "Indah", "Joko", "Kartika", "Lia", "Mega", "Nadia", "Oscar", "Putri", "Rian", "Sari", "Tia", "Utama", "Vina", "Wira", "Yulia", "Zaki"];
+        const lastNames = ["Santoso", "Wijaya", "Kusuma", "Lestari", "Pratama", "Nugroho", "Wulandari", "Setiawan", "Handayani", "Maulana"];
+        const generateRandomName = () => ${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]};
+        
+        const mockStudentsFull = Array.from({ length: 1000 }, (_, i) => ({
+            id: i + 1,
+            name: generateRandomName(),
+            class: mockClasses[i % mockClasses.length],
+            status: ['Hadir', 'Izin', 'Sakit'][Math.floor(Math.random() * 3)]
+        }));
+
+        const studentAttendanceHistory = [];
+        
+        const teacherNames = ["Dr. Suryo Pranoto", "Prof. Dr. Indah Lestari", "Drs. Budi Santoso", "Dra. Siti Aminah", "Ir. Hartono Wibowo", "Dr. Retno Wulandari", "Agus Wijaya, S.Pd.", "Rina Marlina, M.Kom.", "Ahmad Fauzi, S.E.", "Dewi Kurniawati, S.S.", "Eko Setiawan, M.T.", "Fitri Handayani, S.Ag.", "Gatot Subroto, S.H.", "Hesti Rahayu, S.Pd.", "Iwan Kusuma, M.Pd.", "Joko Prasetyo, S.T.", "Kartika Chandra, S.Psi.", "Lina Herawati, S.Kom.", "Muhammad Iqbal, Lc.", "Nadia Utami, S.Pd.", "Oscar Mahendra, M.Sc.", "Putri Anggraini, S.E.", "Rahmat Hidayat, M.Hum.", "Sari Puspita, S.Sn.", "Teguh Pribadi, S.Or.", "Umar Said, M.Ag.", "Vina Astuti, S.Pd.", "Wahyu Nugroho, M.Kom.", "Yulia Puspita, S.S.", "Zainal Arifin, S.T.", "Andi Pratama, M.Pd.", "Bella Swan, S.Pd.", "Cahyoadi, M.Kom.", "Dian Paramita, S.E.", "Endang S, M.Pd.", "Farhan A, S.Kom.", "Gina G, S.Pd.", "Hendro P, M.T.", "Indra K, S.Ag.", "Jasmine A, S.Pd.", "Kevin L, S.T.", "Lia M, S.Psi.", "Maulana Y, M.Pd.", "Nina Z, S.Kom.", "Opik T, S.Or.", "Pratiwi W, S.Pd.", "Qomarudin, M.Ag.", "Rendi S, S.Kom.", "Sinta B, S.Pd.", "Taufik H, M.Pd.", "Uci S, S.E.", "Vino G, S.T.", "Winda A, S.Pd.", "Xavier N, M.Sc.", "Yanto, S.Pd.", "Zulaikha, S.Ag.", "Anton, M.Kom.", "Bambang, S.Pd.", "Citra, S.S."];
+        const mockTeachers = teacherNames.map((name, index) => {
+            const assignedSubjects = [mockSubjects[index % mockSubjects.length]];
+            if (index % 5 === 0) { assignedSubjects.push(mockSubjects[(index + 1) % mockSubjects.length]); }
+            const assignedClasses = [];
+            const numClasses = 2 + (index % 4);
+            for (let i = 0; i < numClasses; i++) { assignedClasses.push(mockClasses[(index * 3 + i) % mockClasses.length]); }
+            return { id: index + 1, name, subjects: assignedSubjects, classes: [...new Set(assignedClasses)] };
+        });
+
+        function generateFullReport() {
+            mockFullAttendanceReport = [];
+            mockStudentsFull.forEach(student => {
+                const teacher = mockTeachers[student.id % mockTeachers.length];
+                mockFullAttendanceReport.push({
+                    date: new Date().toISOString().slice(0, 10),
+                    studentName: student.name,
+                    studentClass: student.class,
+                    status: student.status,
+                    recordedBy: teacher.name,
+                });
+            });
+        }
+        
+        // --- AUTH & LOGIN FLOW ---
+
+        function showRegistration(role) {
+            currentUserRole = role;
+            loginView.classList.add('hidden');
+            registrationView.classList.remove('hidden');
+            document.getElementById('registration-title').textContent = Registrasi ${role === 'student' ? 'Siswa' : 'Guru'};
+            document.getElementById('register-name').value = '';
+            document.getElementById('register-name').focus();
+        }
+
+        function goBackToLogin() {
+            registrationView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+        }
+
+        function submitRegistration() {
+            const nameInput = document.getElementById('register-name');
+            if (!nameInput.value.trim()) {
+                showNotification('Nama tidak boleh kosong!', 'error');
+                return;
+            }
+            currentUserName = nameInput.value.trim();
+            login(currentUserRole);
+        }
+
+        function showPasswordModal() {
+            passwordModal.classList.remove('hidden');
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-error').textContent = '';
+            document.getElementById('password-input').focus();
+        }
+
+        function hidePasswordModal() {
+            passwordModal.classList.add('hidden');
+        }
+
+        function checkPassword() {
+            const passwordInput = document.getElementById('password-input');
+            const passwordError = document.getElementById('password-error');
+            if (passwordInput.value === 'momogi86') {
+                passwordError.textContent = '';
+                hidePasswordModal();
+                login('admin');
+            } else {
+                passwordError.textContent = 'Password salah!';
+            }
+        }
+
+        function login(role) {
+            currentUserRole = role;
+            registrationView.classList.add('hidden');
+            loginView.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            
+            [studentView, teacherView, adminView].forEach(v => v.classList.add('hidden'));
+
+            const welcomeMsg = document.getElementById('welcome-message');
+
+            if (role === 'student') {
+                studentView.classList.remove('hidden');
+                userRoleDisplay.textContent = 'Dashboard Siswa';
+                welcomeMsg.innerHTML = <p class="font-semibold">${currentUserName}</p><p class="text-sm text-gray-500">Siswa</p>;
+                renderStudentDashboard();
+                updateAttendanceFormState();
+            } else if (role === 'teacher') {
+                teacherView.classList.remove('hidden');
+                userRoleDisplay.textContent = 'Dashboard Guru';
+                welcomeMsg.innerHTML = <p class="font-semibold">${currentUserName}</p><p class="text-sm text-gray-500">Guru</p>;
+                updateTeacherFilters();
+            } else if (role === 'admin') {
+                adminView.classList.remove('hidden');
+                userRoleDisplay.textContent = 'Dashboard Operator';
+                welcomeMsg.innerHTML = <p class="font-semibold">Admin</p><p class="text-sm text-gray-500">Operator</p>;
+                switchAdminTab('dashboard');
+            }
+        }
+
+        function logout() {
+            currentUserName = '';
+            currentUserRole = null;
+            mainApp.classList.add('hidden');
+            loginView.classList.remove('hidden');
+            if(attendanceChart) {
+                attendanceChart.destroy();
+                attendanceChart = null;
+            }
+        }
+
+        // --- STUDENT VIEW FUNCTIONS ---
+        function getTodayDateString() {
+            return new Date().toISOString().slice(0, 10);
+        }
+        
+        function updateAttendanceFormState() {
+            const key = attendance_${currentUserName}_${getTodayDateString()};
+            const hasSubmitted = localStorage.getItem(key);
+            
+            const formElements = [
+                document.getElementById('student-file'),
+                document.getElementById('btn-hadir'),
+                document.getElementById('btn-izin'),
+                document.getElementById('btn-sakit')
+            ];
+            const messageDiv = document.getElementById('student-attendance-message');
+
+            if (hasSubmitted) {
+                formElements.forEach(el => el.disabled = true);
+                messageDiv.classList.remove('hidden');
+                messageDiv.textContent = Anda sudah absen hari ini (Status: ${hasSubmitted}).;
+            } else {
+                formElements.forEach(el => el.disabled = false);
+                messageDiv.classList.add('hidden');
+            }
+        }
+
+        function submitStudentAttendance(status) {
+            const studentFileInput = document.getElementById('student-file');
+            const key = attendance_${currentUserName}_${getTodayDateString()};
+
+            // Double check to prevent submission if already submitted
+            if (localStorage.getItem(key)) {
+                showNotification("Anda sudah melakukan absensi hari ini!", "error");
+                return;
+            }
+            
+            const newRecord = {
+                studentName: currentUserName,
+                date: getTodayDateString(),
+                subject: Mandiri,
+                status: status
+            };
+            if(studentFileInput.files.length > 0){
+                console.log(Simulasi: File '${studentFileInput.files[0].name}' diunggah ke drive.google.com oleh ${currentUserName}.);
+                newRecord.subject = Mandiri (File: ${studentFileInput.files[0].name});
+            }
+
+            studentAttendanceHistory.unshift(newRecord);
+            localStorage.setItem(key, status); // Save to localStorage
+            renderStudentDashboard();
+            updateAttendanceFormState(); // Disable form after submission
+            showNotification(Absensi sebagai ${status} berhasil dicatat!, 'success');
+            studentFileInput.value = '';
+        }
+
+        function renderStudentDashboard() {
+            const historyContainer = document.getElementById('student-attendance-history');
+            historyContainer.innerHTML = '';
+            
+            studentAttendanceHistory.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3 text-sm text-gray-700">${record.date}</td>
+                    <td class="p-3 text-sm text-gray-900 font-medium">${record.studentName}</td>
+                    <td class="p-3 text-sm text-gray-700">${record.subject}</td>
+                    <td class="p-3 text-sm"><span class="px-2 py-1 font-semibold leading-tight rounded-full ${getStatusColor(record.status)}">${record.status}</span></td>
+                `;
+                historyContainer.appendChild(row);
+            });
+        }
+        
+        // --- TEACHER VIEW FUNCTIONS ---
+        function submitTeacherSelfAttendance(status) {
+            console.log(Absensi Guru: ${currentUserName}, Status: ${status}, Waktu: ${new Date().toLocaleTimeString()});
+            showNotification(Kehadiran Anda sebagai '${status}' telah dicatat., 'success');
+        }
+
+        function updateTeacherFilters() {
+            const teacher = mockTeachers.find(t => t.name === currentUserName) || mockTeachers[0]; // Fallback to first teacher if name not found
+            
+            const subjectSelect = document.getElementById('subject-select');
+            subjectSelect.innerHTML = '';
+            teacher.subjects.forEach(subject => subjectSelect.add(new Option(subject, subject)));
+
+            const classSelect = document.getElementById('class-select');
+            classSelect.innerHTML = '';
+            teacher.classes.forEach(className => classSelect.add(new Option(Kelas ${className}, className)));
+            
+            renderTeacherDashboard();
+        }
+        
+        function renderTeacherDashboard() {
+            const studentListContainer = document.getElementById('manual-attendance-list');
+            const selectedClass = document.getElementById('class-select').value;
+            studentListContainer.innerHTML = '';
+            
+            const studentsInClass = mockStudentsFull.filter(s => s.class === selectedClass).slice(0, 50);
+            
+            if (studentsInClass.length === 0) {
+                 studentListContainer.innerHTML = <tr><td colspan="2" class="p-4 text-center text-gray-500">Tidak ada data siswa di kelas ini.</td></tr>;
+                 return;
+            }
+            
+            studentsInClass.forEach(student => {
+                const row = document.createElement('tr');
+                row.dataset.studentId = student.id;
+                row.dataset.studentName = student.name;
+                row.dataset.studentClass = student.class;
+                row.innerHTML = `
+                    <td class="p-3 text-sm text-gray-700">${student.name}</td>
+                    <td class="p-3 text-sm">
+                        <div class="flex justify-center flex-wrap gap-x-4 gap-y-2">
+                             <label class="flex items-center space-x-1 cursor-pointer"><input type="radio" value="Hadir" name="status-${student.id}" class="form-radio text-green-500" checked><span>Hadir</span></label>
+                             <label class="flex items-center space-x-1 cursor-pointer"><input type="radio" value="Izin" name="status-${student.id}" class="form-radio text-yellow-500"><span>Izin</span></label>
+                             <label class="flex items-center space-x-1 cursor-pointer"><input type="radio" value="Sakit" name="status-${student.id}" class="form-radio text-blue-500"><span>Sakit</span></label>
+                             <label class="flex items-center space-x-1 cursor-pointer"><input type="radio" value="Alpa" name="status-${student.id}" class="form-radio text-red-500"><span>Alpa</span></label>
+                        </div>
+                    </td>
+                `;
+                studentListContainer.appendChild(row);
+            });
+        }
+        
+        function saveTeacherAttendance() {
+            const studentRows = document.querySelectorAll('#manual-attendance-list tr');
+            if(studentRows.length === 0 || !studentRows[0].dataset.studentId) {
+                showNotification('Tidak ada siswa untuk diabsen.', 'error');
+                return;
+            }
+
+            const attendanceData = {
+                teacher: currentUserName,
+                subject: document.getElementById('subject-select').value,
+                class: document.getElementById('class-select').value,
+                date: getTodayDateString(),
+                records: []
+            };
+
+            studentRows.forEach(row => {
+                const checkedRadio = row.querySelector(input[name="status-${row.dataset.studentId}"]:checked);
+                if(checkedRadio){
+                    attendanceData.records.push({ studentName: row.dataset.studentName, studentClass: row.dataset.studentClass, status: checkedRadio.value });
+                }
+            });
+
+            savedAttendances.push(attendanceData);
+            showNotification(Absensi kelas ${attendanceData.class} berhasil disimpan!, 'success');
+        }
+
+        // --- ADMIN VIEW FUNCTIONS ---
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.admin-tab-button').forEach(el => {
+                el.classList.remove('bg-blue-100', 'text-blue-700', 'font-semibold');
+                el.classList.add('hover:bg-gray-100');
+            });
+            document.getElementById(admin-${tabName}).classList.remove('hidden');
+            document.querySelector(button[onclick="switchAdminTab('${tabName}')"]).classList.add('bg-blue-100', 'text-blue-700', 'font-semibold');
+            
+            if (tabName === 'dashboard') renderAttendanceChart();
+            if (tabName === 'students') renderStudentManagementTable();
+            if (tabName === 'teachers') renderTeacherManagementTable();
+            if (tabName === 'reports') renderReportsTab();
+        }
+        
+        function renderAttendanceChart() {
+            const ctx = document.getElementById('attendanceChart').getContext('2d');
+            if (attendanceChart) attendanceChart.destroy();
+            attendanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
+                    datasets: [
+                        { label: 'Hadir', data: [850, 870, 865, 880, 890], borderColor: '#22c55e', backgroundColor: '#22c55e33', fill: true, tension: 0.4 },
+                        { label: 'Izin', data: [20, 15, 25, 10, 12], borderColor: '#eab308', backgroundColor: '#eab30833', fill: true, tension: 0.4 },
+                        { label: 'Sakit', data: [8, 12, 7, 6, 5], borderColor: '#3b82f6', backgroundColor: '#3b82f633', fill: true, tension: 0.4 },
+                        { label: 'Alpa', data: [2, 3, 3, 4, 3], borderColor: '#ef4444', backgroundColor: '#ef444433', fill: true, tension: 0.4 }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true, stacked: false } } }
+            });
+        }
+
+        function renderStudentManagementTable() {
+            const tableBody = document.getElementById('student-management-table');
+            tableBody.innerHTML = '';
+            mockStudentsFull.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3 text-sm text-gray-700">${student.name}</td>
+                    <td class="p-3 text-sm text-gray-700">${student.class}</td>
+                    <td class="p-3 text-sm"><span class="px-2 py-1 font-semibold leading-tight rounded-full ${getStatusColor(student.status)}">${student.status}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function renderTeacherManagementTable() {
+            const tableBody = document.getElementById('teacher-management-table');
+            tableBody.innerHTML = '';
+            mockTeachers.forEach(teacher => {
+                 const row = document.createElement('tr');
+                 row.innerHTML = `
+                    <td class="p-3 text-sm text-gray-900 font-medium">${teacher.name}</td>
+                    <td class="p-3 text-sm text-gray-700">${teacher.subjects.join(', ')}</td>
+                    <td class="p-3 text-sm text-gray-700">${teacher.classes.join(', ')}</td>
+                 `;
+                 tableBody.appendChild(row);
+            });
+        }
+        
+        function renderReportsTab() {
+            if (mockFullAttendanceReport.length === 0) generateFullReport();
+            
+            const tableBody = document.getElementById('combined-reports-table');
+            tableBody.innerHTML = '';
+            
+            mockFullAttendanceReport.slice(0, 100).forEach(rec => { // Display first 100 records for performance
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3 text-sm text-gray-700">${rec.date}</td>
+                    <td class="p-3 text-sm text-gray-900 font-medium">${rec.studentName}</td>
+                    <td class="p-3 text-sm text-gray-700">${rec.studentClass}</td>
+                    <td class="p-3 text-sm"><span class="px-2 py-1 font-semibold leading-tight rounded-full ${getStatusColor(rec.status)}">${rec.status}</span></td>
+                    <td class="p-3 text-sm text-gray-700">${rec.recordedBy}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // --- UTILITY FUNCTION ---
+        function getStatusColor(status) {
+            const colors = { 'Hadir': 'bg-green-100 text-green-800', 'Izin': 'bg-yellow-100 text-yellow-800', 'Sakit': 'bg-blue-100 text-blue-800', 'Alpa': 'bg-red-100 text-red-800' };
+            return colors[status] || 'bg-gray-100 text-gray-800';
+        }
+
+    </script>
+
+</body>
+</html>
